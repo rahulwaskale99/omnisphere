@@ -10,6 +10,22 @@ An interactive WebGL nature atlas and experimental 3D lab by [**waskel_Ji**](htt
 
 [![The OmniSphere atlas showing Earth from orbit, habitat pins and five species](media/orbit.jpg)](https://rahulwaskale99.github.io/omnisphere/)
 
+## Five new wildlife encounters
+
+[![Bengal tiger in bamboo at golden hour](media/tiger.jpg)](https://rahulwaskale99.github.io/omnisphere/?world=tiger)
+
+| [African lion](https://rahulwaskale99.github.io/omnisphere/?world=lion) | [Black seadevil](https://rahulwaskale99.github.io/omnisphere/?world=angler) |
+| --- | --- |
+| ![Lion in the savanna](media/lion.jpg) | ![Anglerfish with a moving lure](media/angler.jpg) |
+| [Vampire squid](https://rahulwaskale99.github.io/omnisphere/?world=squid) | [Bloody-belly comb jelly](https://rahulwaskale99.github.io/omnisphere/?world=comb) |
+| ![Webbed arms and trailing filaments](media/squid.jpg) | ![Iridescent bands](media/comb.jpg) |
+
+Open **Worlds**, swipe the species strip or search for **big cat** or **alien** with Ctrl/Cmd + K. Drag to orbit, pinch to zoom and tap **Close-up** to study the details. Switch to **Director mode** for an automatic camera pass. Copy the URL to share the selected animal.
+
+These are procedural 3D studies. The big cats use animated gait cycles with a moving grass layer. The deep-sea studies use deforming membranes, a moving point light and a shader for the comb rows. Bio Lab anatomy and classroom controls remain specific to the original five atlas animals. [Natural history references](credits.html).
+
+## More to explore
+
 | [Midnight jellyfish](https://rahulwaskale99.github.io/omnisphere/?world=jelly) | [A person drawn with red blood cells](https://rahulwaskale99.github.io/omnisphere/?world=cells) |
 | --- | --- |
 | ![Luminescent jellyfish](media/jelly.jpg) | ![Cellular portrait](media/cells.jpg) |
@@ -56,7 +72,7 @@ npx tsc -p .
 npm start
 ```
 
-In another terminal from the repo root, run `mvn -f backend/pom.xml spring-boot:run`. With both services running, execute `node frontend/tools/backend.mjs`, `node frontend/tools/smoke.mjs` and `node frontend/tools/worlds.mjs`. Browser checks use Chrome. The Worlds check writes screenshots to media when run locally.
+In another terminal from the repo root, run `mvn -f backend/pom.xml spring-boot:run`. With both services running, execute `node frontend/tools/backend.mjs`, `node frontend/tools/smoke.mjs`, `node frontend/tools/worlds.mjs` and `node frontend/tools/wildlife.mjs`. Browser checks use Chrome. The Worlds check writes screenshots to media when run locally.
 
 ## Bio-API
 

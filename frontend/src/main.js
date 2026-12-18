@@ -1126,4 +1126,4 @@ function worlds(id = 'jelly') {
 }
 on('worlds', () => worlds());
 const world = params.get('world');
-if (['jelly', 'cells', 'sequoia', 'rex', ...species.map((s) => s.id)].includes(world)) worlds(world);
+if (['lion','tiger','angler','comb','squid','jelly', 'cells', 'sequoia', 'rex', ...species.map((s) => s.id)].includes(world)) worlds(world);

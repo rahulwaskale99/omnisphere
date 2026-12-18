@@ -18,6 +18,12 @@ public class SpecimenCatalogService {
  entry("bear","Tardigrade","water bear microfauna",.0006,0,0,.00012,0,0,32,35,"Rotifers","gut",List.of(.52,-.04,.17),Map.of()),
  entry("rex","Tyrannosaurus rex","dinosaur era: cretaceous",12,0,36,4,6000,4,37,65,"Triceratops","jaw",List.of(-4.5,1.,.0),Map.of(-66000000,"End of Cretaceous")),
  entry("sequoia","Giant Sequoia","forest tree",85,0,0,0,0,-15,33,65,"Sunlight,Water","heartwood",List.of(.0,.45,.0),Map.of(-500,"Model germination",79,"Vesuvius eruption",1440,"European movable type",1969,"Moon landing",2026,"Model canopy")),
+ // Illustrative motion and telemetry presets for the Worlds gallery.
+ entry("tiger","Bengal tiger","big cat panthera tigris forest stripes",2.9,0,70,1.5,420,3,38,70,"Deer","nose",List.of(-2.5,0.5,1.5),Map.of()),
+ entry("lion","African lion","big cat panthera leo savanna mane",3,0,65,1.5,400,7,40,70,"Zebra","nose",List.of(-2.5,0.5,1.5),Map.of()),
+ entry("squid","Vampire squid","deep sea marine ocean bioluminescent alien cephalopod",.25,900,24,.1,.1,2,12,4,"Marine snow","mantle",List.of(.0,.7,.0),Map.of()),
+ entry("angler","Black seadevil","deep sea marine ocean bioluminescent alien anglerfish",.15,1200,32,.11,.2,2,11,18,"Fish","lure",List.of(.0,1.65,2.17),Map.of()),
+ entry("comb","Bloody-belly comb jelly","deep sea marine ocean alien ctenophore rainbow",.14,1100,0,.05,.01,2,12,18,"Zooplankton","comb row",List.of(.0,.0,1.47),Map.of()),
  entry("jelly","Crown jelly","marine ocean bioluminescent",.3,3000,0,.08,.02,1,12,25,"Zooplankton","bell",List.of(.0,1.,.0),Map.of()));
  public Specimen get(String id){return all.stream().filter(s->s.id().equals(id)).findFirst().orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));}
  private boolean term(Specimen s,String raw){

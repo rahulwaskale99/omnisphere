@@ -88,7 +88,8 @@ try {
   await el('body:not(.inside):not(.flying)').waitFor();
   await p.keyboard.press('Control+k');
   await el('#query').fill('show: ocean AND depth > 200m');
-  assert.equal(await el('#searchPanel button').count(), 3);
+  assert.equal(await el('#searchPanel button').count(), 6);
+  assert.match(await text('searchPanel'),/Black seadevil/);
   assert.match(await text('searchPanel'), /Crown jelly/);
   await el('#query').fill('bioluminescent AND depth > 2000m');
   assert.equal(await el('#searchPanel button').count(), 1);

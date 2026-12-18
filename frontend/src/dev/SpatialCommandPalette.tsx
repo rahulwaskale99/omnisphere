@@ -24,6 +24,11 @@ export function SpatialCommandPalette(context: Record<string, any>) {
       const q = input.value,
         found = search(q);
       const extra = [
+        ['tiger', 'Bengal tiger', 'big cat panthera tigris forest stripes'],
+        ['lion', 'African lion', 'big cat panthera leo savanna mane'],
+        ['squid', 'Vampire squid', 'deep sea marine ocean bioluminescent alien cephalopod'],
+        ['angler', 'Black seadevil', 'deep sea marine ocean bioluminescent alien anglerfish'],
+        ['comb', 'Bloody-belly comb jelly', 'deep sea marine ocean alien ctenophore rainbow'],
         ['jelly', 'Crown jelly', 'bioluminescent marine ocean 3000m'],
         ['sequoia', 'Giant sequoia', 'forest tree'],
         ['rex', 'T. rex', 'tyrannosaurus era: cretaceous'],
@@ -38,7 +43,7 @@ export function SpatialCommandPalette(context: Record<string, any>) {
             .every((term) => {
               const n = term.trim().match(/^depth *> *(\d+)m?$/);
               return n
-                ? id === 'jelly' && +n[1] < 3000
+                ? +n[1] < ({ jelly: 3000, angler: 1200, squid: 900, comb: 1100 }[id] ?? 0)
                 : (id + ' ' + label.toLowerCase() + ' ' + tags).includes(term.trim());
             }),
       );

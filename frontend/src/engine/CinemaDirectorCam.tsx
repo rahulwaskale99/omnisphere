@@ -47,6 +47,31 @@ export function soundscape(land: boolean) {
 export function CinemaDirectorCam() {
   const { camera, scene, gl, size } = useThree();
   const director = useOmniStore((s) => s.director);
+  const world = useOmniStore((s) => s.world);
+  const wide = world === 'lion' || world === 'tiger';
+  const portrait = useOmniStore((s) => s.portrait);
+  const ideal = Math.max(
+    wide ? 9.3 : world === 'squid' ? 9.5 : 8.6,
+    ((wide ? 8.3 : 5.3) * size.height) / size.width,
+  );
+  const distance = wide ? Math.min(9.6, ideal) : ideal;
+  useEffect(() => {
+    if (camera instanceof T.PerspectiveCamera) {
+      camera.fov = portrait
+        ? 48
+        : T.MathUtils.radToDeg(2 * Math.atan((Math.tan((24 * Math.PI) / 180) * ideal) / distance));
+      camera.updateProjectionMatrix();
+    }
+  }, [camera, portrait, ideal, distance]);
+  const close = wide && portrait;
+  useEffect(() => {
+    camera.position.set(
+      close ? -3 : 0,
+      close ? 0.75 : wide ? 0.08 : 0.4,
+      portrait ? Math.max(wide ? 4.1 : 5.6, ((wide ? 2.64 : 3.15) * size.height) / size.width) : distance,
+    );
+    camera.lookAt(close ? -2 : 0, close ? 0.55 : 0, close ? 0.94 : 0);
+  }, [camera, world, distance, wide, portrait, close]);
   const fx = useRef<EffectComposer | null>(null);
   useEffect(() => {
     const pipeline = new EffectComposer(gl);
@@ -67,7 +92,7 @@ export function CinemaDirectorCam() {
   useFrame(({ clock }, dt) => {
     if (director) {
       const t = clock.elapsedTime * 0.19,
-        r = 8.3 + Math.sin(t * 0.81) * 1.1;
+        r = distance - 0.3 + Math.sin(t * 0.81) * 1.1;
       camera.position.lerp(
         new T.Vector3(Math.sin(t) * r, 1.12 + Math.sin(t * 2.03) * 1.29, Math.cos(t) * r),
         1 - Math.exp(-dt * 1.8),
@@ -78,6 +103,14 @@ export function CinemaDirectorCam() {
     else gl.render(scene, camera);
   }, 1);
   return (
-    <OrbitControls enabled={!director} minDistance={2.2} maxDistance={30} enablePan={false} enableDamping />
+    <OrbitControls
+      key={world + String(portrait)}
+      target={close ? [-2, 0.55, 0.94] : [0, 0, 0]}
+      enabled={!director}
+      minDistance={2.2}
+      maxDistance={30}
+      enablePan={false}
+      enableDamping
+    />
   );
 }

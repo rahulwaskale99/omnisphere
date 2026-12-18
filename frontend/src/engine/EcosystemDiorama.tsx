@@ -9,6 +9,11 @@ import { LayerPeelerDial } from './XRayAnatomyShader';
 import { CinemaDirectorCam, soundscape } from './CinemaDirectorCam';
 import { seeded } from './CosmicToCellularCamera';
 import { animal, reference, discard } from './BiomechanicsXRayShader';
+import { Pelagic } from './Pelagic';
+import { Habitat } from './Habitat';
+import { BigCat } from './Wildlife';
+const catWorld = (id: string) => id === 'tiger' || id === 'lion';
+const solar = (id: string) => (['jelly', 'squid', 'comb', 'angler'].includes(id) ? 0 : catWorld(id) ? 17 : 16);
 const pi = Math.PI,
   { sin, cos } = Math;
 const V = (...xyz: [number, number, number]) => new T.Vector3(...xyz);
@@ -252,7 +257,7 @@ function Sequoia() {
     </group>
   );
 }
-function Floor({ land }: { land: boolean }) {
+function Floor({ land, hidden }: { land: boolean; hidden: boolean }) {
   const wet = useOmniStore((s) => s.rain);
   const floor = useMemo(
     () =>
@@ -305,19 +310,21 @@ function Floor({ land }: { land: boolean }) {
   });
   return (
     <>
-      <mesh geometry={floor} receiveShadow>
-        <meshPhysicalMaterial
-          color={land ? '#524838' : '#124451'}
-          clearcoat={wet ? 0.96 : 0.12}
-          side={T.DoubleSide}
-        />
-      </mesh>
-      <mesh geometry={rock} castShadow receiveShadow>
-        <meshPhysicalMaterial color={land ? '#534331' : '#104259'} clearcoat={wet ? 0.73 : 0} />
-      </mesh>
-      <mesh position={[0, 1, -7]} material={rays}>
-        <planeGeometry args={[34, 26]} />
-      </mesh>
+      <group visible={!hidden}>
+        <mesh geometry={floor} receiveShadow>
+          <meshPhysicalMaterial
+            color={land ? '#524838' : '#124451'}
+            clearcoat={wet ? 0.96 : 0.12}
+            side={T.DoubleSide}
+          />
+        </mesh>
+        <mesh geometry={rock} castShadow receiveShadow>
+          <meshPhysicalMaterial color={land ? '#534331' : '#104259'} clearcoat={wet ? 0.73 : 0} />
+        </mesh>
+        <mesh position={[0, 1, -7]} material={rays}>
+          <planeGeometry args={[34, 26]} />
+        </mesh>
+      </group>
       {wet && (
         <points ref={rain}>
           <bufferGeometry>
@@ -347,22 +354,26 @@ function ExternalModel({ url }: { url: string }) {
 export function EcosystemDiorama({ model }: { model: string }) {
   const { world, hour } = useOmniStore();
   const day = Math.max(0, sin(((hour - 6) * pi) / 12)),
-    land = world === 'sequoia' || world === 'rex';
+    land = catWorld(world) || world === 'sequoia' || world === 'rex';
   const bg =
-    world === 'cells'
-      ? '#1c000e'
-      : land
-        ? day > 0.05
-          ? '#3a5544'
-          : '#040e19'
-        : day > 0.05
-          ? '#03566b'
-          : '#001426';
+    catWorld(world) && day > 0.05
+      ? world === 'lion'
+        ? '#d7985b'
+        : '#5d8471'
+      : world === 'cells'
+        ? '#1c000e'
+        : land
+          ? day > 0.05
+            ? '#3a5544'
+            : '#040e19'
+          : day > 0.05
+            ? '#03566b'
+            : '#001426';
   const rex = useMemo(() => reference(2), []);
   return (
     <>
       <color attach="background" args={[bg]} />
-      <fogExp2 attach="fog" args={[bg, 0.067]} />
+      <fogExp2 attach="fog" args={[bg, catWorld(world) ? 0.039 : 0.067]} />
       <ambientLight intensity={0.38 + day * 0.53} />
       <hemisphereLight args={['#e0f9ff', '#332134', 0.63]} />
       <directionalLight
@@ -372,16 +383,31 @@ export function EcosystemDiorama({ model }: { model: string }) {
         castShadow
         shadow-mapSize={[1024, 1024]}
       />
-      <pointLight position={[1, 2, -2]} color={world === 'cells' ? '#fe0e43' : '#67e0ff'} intensity={18} />
+      <pointLight
+        position={[1, 2, -2]}
+        color={catWorld(world) ? '#ffc476' : world === 'cells' ? '#fe0e43' : '#67e0ff'}
+        intensity={18}
+      />
       <Suspense fallback={null}>
         <Environment files="./assets/forest.hdr" environmentIntensity={land ? 0.65 : 0.28} />
       </Suspense>
-      <Sparkles count={900} size={1.72} speed={0.43} color={land ? '#fff59a' : '#72eaff'} scale={[20, 15, 8]} />
-      {world !== 'cells' && <Floor land={land} />}
+      <Sparkles
+        count={catWorld(world) ? 52 : 900}
+        size={1.72}
+        speed={0.43}
+        color={land ? '#fff59a' : '#72eaff'}
+        scale={[20, 15, 8]}
+      />
+      {world !== 'cells' && <Floor land={land} hidden={catWorld(world)} />}
+      {catWorld(world) && <Habitat tiger={world === 'tiger'} day={day} />}
       {model ? (
         <Suspense fallback={null}>
           <ExternalModel url={model} />
         </Suspense>
+      ) : ['squid', 'comb', 'angler'].includes(world) ? (
+        <Pelagic id={world} />
+      ) : catWorld(world) ? (
+        <BigCat tiger={world === 'tiger'} />
       ) : animalKeys.includes(world) ? (
         <Subject id={world} />
       ) : world === 'jelly' ? (
@@ -408,12 +434,29 @@ const names = {
   bear: 'Tardigrade',
   falcon: 'Peregrine Falcon',
 };
-const labels = { jelly: 'Crown jelly', cells: 'Human blood', sequoia: 'Giant sequoia', rex: 'T. rex' };
+const notes = {
+  tiger: 'Panthera tigris  ·  Bamboo forest',
+  lion: 'Panthera leo  ·  African savanna',
+  squid: 'Vampyroteuthis infernalis  ·  Webbed arms',
+  angler: 'Melanocetus  ·  A living fishing lure',
+  comb: 'Lampocteis cruentiventer  ·  Iridescent comb rows',
+};
+const labels = {
+  tiger: 'Bengal tiger',
+  lion: 'African lion',
+  squid: 'Vampire squid',
+  angler: 'Black seadevil',
+  comb: 'Bloody-belly comb jelly',
+  jelly: 'Crown jelly',
+  cells: 'Human blood',
+  sequoia: 'Giant sequoia',
+  rex: 'T. rex',
+};
 function Studio({ exit }: { exit: () => void }) {
-  const { world, year, hour, rain, director, peel, change } = useOmniStore();
+  const { world, year, hour, rain, director, portrait, peel, change } = useOmniStore();
   const [model, setModel] = useState('');
   useEffect(() => {
-    if (director) return soundscape(world === 'sequoia' || world === 'rex');
+    if (director) return soundscape(catWorld(world) || world === 'sequoia' || world === 'rex');
   }, [director, world]);
   useEffect(
     () => () => {
@@ -421,6 +464,12 @@ function Studio({ exit }: { exit: () => void }) {
     },
     [model],
   );
+  useEffect(() => {
+    const url = new URL(location.href);
+    url.searchParams.set('world', world);
+    history.replaceState(history.state, '', url);
+    document.querySelector('#studio .tiles .active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [world]);
   const age = year + 500;
   return (
     <div id="studio">
@@ -436,9 +485,16 @@ function Studio({ exit }: { exit: () => void }) {
         <button className="secondary" onClick={exit}>
           ← Atlas
         </button>
-        <button className="primary" onClick={() => change({ director: !director })}>
-          {director ? 'Exit director' : '▷ Director mode'}
-        </button>
+        <div className="filmTools">
+          {!director && !model && notes[world] && (
+            <button className="secondary" onClick={() => change({ portrait: !portrait })}>
+              {portrait ? 'Full view' : 'Close-up'}
+            </button>
+          )}
+          <button className="primary" onClick={() => change({ director: !director, portrait: false })}>
+            {director ? 'Exit director' : '▷ Director mode'}
+          </button>
+        </div>
       </div>
       <div className="cinTitle">
         <div className="micro accent" style={{ textTransform: 'none' }}>
@@ -446,23 +502,24 @@ function Studio({ exit }: { exit: () => void }) {
         </div>
         <h2>{model ? 'Local GLB' : { ...names, ...labels }[world]}</h2>
         <p>
-          {animalKeys.includes(world)
-            ? 'Orbit study · slow motion'
-            : world === 'cells'
-              ? 'A symbolic human figure made of red blood cells. Zoom into the blood.'
-              : world === 'sequoia'
-                ? Math.round(85 * (0.05 + 0.95 * Math.sqrt((age + 1) / 2527))) +
-                  ' m · modeled height · ' +
-                  (year >= 1969
-                    ? 'Moon landing era'
-                    : year >= 1440
-                      ? 'European printing era'
-                      : year >= 79
-                        ? 'After the Vesuvius eruption'
-                        : 'Antiquity')
-                : world === 'jelly'
-                  ? 'Midwater · a bioluminescent study'
-                  : 'Late Cretaceous · scale reconstruction'}
+          {notes[world] ??
+            (animalKeys.includes(world)
+              ? 'Orbit study · slow motion'
+              : world === 'cells'
+                ? 'A symbolic human figure made of red blood cells. Zoom into the blood.'
+                : world === 'sequoia'
+                  ? Math.round(85 * (0.05 + 0.95 * Math.sqrt((age + 1) / 2527))) +
+                    ' m · modeled height · ' +
+                    (year >= 1969
+                      ? 'Moon landing era'
+                      : year >= 1440
+                        ? 'European printing era'
+                        : year >= 79
+                          ? 'After the Vesuvius eruption'
+                          : 'Antiquity')
+                  : world === 'jelly'
+                    ? 'Midwater · a bioluminescent study'
+                    : 'Late Cretaceous · scale reconstruction')}
         </p>
       </div>
       <div className="cinBar glass">
@@ -473,7 +530,7 @@ function Studio({ exit }: { exit: () => void }) {
               className={world === id ? 'active' : ''}
               onClick={() => {
                 setModel('');
-                change({ world: id as World, peel: 0, hour: id === 'jelly' ? 0 : 16 });
+                change({ portrait: false, world: id as World, peel: 0, hour: solar(id) });
               }}
             >
               {label}
@@ -487,7 +544,10 @@ function Studio({ exit }: { exit: () => void }) {
               accept=".glb"
               onChange={(e) => {
                 const file = e.target.files?.[0];
-                if (file) setModel(URL.createObjectURL(file));
+                if (file) {
+                  change({ portrait: false });
+                  setModel(URL.createObjectURL(file));
+                }
               }}
             />
           </label>
@@ -518,7 +578,15 @@ function Studio({ exit }: { exit: () => void }) {
                   onChange={(e) => change({ hour: +e.target.value })}
                 />
               </label>
-              <button onClick={() => change({ rain: !rain })}>{rain ? 'Clear skies' : 'Monsoon'}</button>
+              <button onClick={() => change({ rain: !rain })}>
+                {['jelly', 'squid', 'comb', 'angler'].includes(world)
+                  ? rain
+                    ? 'Clear water'
+                    : 'Marine snow'
+                  : rain
+                    ? 'Clear skies'
+                    : 'Monsoon'}
+              </button>
             </>
           )}
           {world === 'sequoia' && (
@@ -549,11 +617,14 @@ window['launchWorlds'] = (world: World = 'jelly') => {
   document.body.append(host);
   useOmniStore
     .getState()
-    .change({ world, peel: 0, hour: world === 'jelly' ? 0 : 16, director: animalKeys.includes(world) });
+    .change({ portrait: false, world, peel: 0, hour: solar(world), director: animalKeys.includes(world) });
   root = createRoot(host);
   root.render(
     <Studio
       exit={() => {
+        const url = new URL(location.href);
+        url.searchParams.delete('world');
+        history.replaceState(history.state, '', url);
         root.unmount();
         root = null;
         host.remove();

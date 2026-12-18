@@ -1,5 +1,19 @@
 import { create } from 'zustand';
-export type World = 'jelly' | 'cells' | 'sequoia' | 'rex' | 'whale' | 'shark' | 'bee' | 'bear' | 'falcon';
+export type World =
+  | 'lion'
+  | 'tiger'
+  | 'angler'
+  | 'comb'
+  | 'squid'
+  | 'jelly'
+  | 'cells'
+  | 'sequoia'
+  | 'rex'
+  | 'whale'
+  | 'shark'
+  | 'bee'
+  | 'bear'
+  | 'falcon';
 type State = {
   active: string;
   tier: 'COSMIC' | 'BIOME' | 'SPECIMEN' | 'CELLULAR';
@@ -13,6 +27,7 @@ type State = {
   hour: number;
   year: number;
   rain: boolean;
+  portrait: boolean;
   director: boolean;
   change: (s: Partial<State>) => void;
 };
@@ -29,11 +44,12 @@ export const useOmniStore = create<State>((set) => ({
   hour: 0,
   year: 2026,
   rain: false,
+  portrait: false,
   director: false,
   change: set,
 }));
 
-window.addEventListener('atlas-state', event => {
-  const update = (event as CustomEvent<Partial<State>>).detail
-  useOmniStore.setState(update)
-})
+window.addEventListener('atlas-state', (event) => {
+  const update = (event as CustomEvent<Partial<State>>).detail;
+  useOmniStore.setState(update);
+});
