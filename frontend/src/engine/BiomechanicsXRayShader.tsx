@@ -98,6 +98,19 @@ function animateMaterial(mat, type, style, clock, pulse) {
  }
  `,
       );
+    if (['whale','shark','muscle','tard','heart'].includes(style)) {
+      // Local pigment relief and wrapped transmission approximate shallow scattering.
+      s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`
+        #include <normal_fragment_maps>
+        vec3 relief=vec3(grit(local*30.),grit(local*30.+11.),grit(local*30.-7.))-.5;
+        normal=normalize(normal+relief*.058);
+        float wrap=pow(clamp(dot(-normal,normalize(vec3(.2,.75,-.43)))*.51+.49,0.,1.),3.);
+        totalEmissiveRadiance+=diffuseColor.rgb*vec3(.15,.064,.047)*wrap;
+      `).replace('#include <roughnessmap_fragment>',`
+        #include <roughnessmap_fragment>
+        roughnessFactor=clamp(roughnessFactor+.13*(grit(local*14.)-.5),.12,.99);
+      `)
+    }
     s.fragmentShader =
       'varying vec3 local;uniform float uClock;\n' +
       pigment +

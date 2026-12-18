@@ -88,7 +88,13 @@ try {
   await el('body:not(.inside):not(.flying)').waitFor();
   await p.keyboard.press('Control+k');
   await el('#query').fill('show: ocean AND depth > 200m');
-  assert.equal(await el('#searchPanel button').count(), 2);
+  assert.equal(await el('#searchPanel button').count(), 3);
+  assert.match(await text('searchPanel'), /Crown jelly/);
+  await el('#query').fill('bioluminescent AND depth > 2000m');
+  assert.equal(await el('#searchPanel button').count(), 1);
+  assert.match(await text('searchPanel'), /Crown jelly/);
+  await el('#query').fill('era: cretaceous');
+  assert.match(await text('searchPanel'), /T. rex/);
   await el('#query').fill('size < 2cm');
   assert.equal(await el('#searchPanel button').count(), 2);
   await el('#query').fill('compare: whale vs falcon speed');
@@ -124,6 +130,7 @@ try {
     assert.equal(JSON.parse(data).species.length, 5);
     listener.close();
   }
+  await press('boids'); await p.waitForFunction(()=>document.getElementById('moduleText').textContent.includes('Rust boids'));
   await dl('saveData');
   await press('unload');
   await el('#plugin').setInputFiles({

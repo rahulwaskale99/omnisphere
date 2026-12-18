@@ -376,7 +376,7 @@ export function EcosystemDiorama({ model }: { model: string }) {
       <Suspense fallback={null}>
         <Environment files="./assets/forest.hdr" environmentIntensity={land ? 0.65 : 0.28} />
       </Suspense>
-      <Sparkles count={900} size={2.8} speed={0.43} color={land ? '#fff59a' : '#72eaff'} scale={[20, 15, 16]} />
+      <Sparkles count={900} size={1.72} speed={0.43} color={land ? '#fff59a' : '#72eaff'} scale={[20, 15, 8]} />
       {world !== 'cells' && <Floor land={land} />}
       {model ? (
         <Suspense fallback={null}>

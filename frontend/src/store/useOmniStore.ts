@@ -32,3 +32,8 @@ export const useOmniStore = create<State>((set) => ({
   director: false,
   change: set,
 }));
+
+window.addEventListener('atlas-state', event => {
+  const update = (event as CustomEvent<Partial<State>>).detail
+  useOmniStore.setState(update)
+})

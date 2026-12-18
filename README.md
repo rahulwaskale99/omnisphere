@@ -68,6 +68,8 @@ const stop = OmniSphere.subscribe(frame => console.log(frame.selected, frame.sec
 stop()
 ```
 
+The browser can also consume the Java feed with `const disconnect = OmniSphere.connect("ws://localhost:8080/ws/telemetry/whale", console.log)` when running locally. Call `disconnect()` to close it.
+
 The optional Node dev server relays local browser frames at `ws://127.0.0.1:4178/live` when enabled in Dev tools. The Spring service generates independent synthetic samples every 250 ms. GitHub Pages hosts static assets only.
 
 ```sh

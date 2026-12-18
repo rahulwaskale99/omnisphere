@@ -896,6 +896,15 @@ function snapshot() {
 }
 const events = new EventTarget();
 window.OmniSphere = Object.freeze({
+  connect(endpoint, receive) {
+    const socket = new WebSocket(endpoint);
+    socket.onmessage = event => {
+      const telemetry = JSON.parse(event.data);
+      receive(telemetry);
+      window.dispatchEvent(new CustomEvent('atlas-state',{detail:{telemetry}}));
+    };
+    return () => socket.close();
+  },
   snapshot,
   subscribe(fn) {
     const cb = (e) => fn(e.detail);
@@ -962,6 +971,9 @@ setInterval(() => {
   if (document.hidden) return;
   if (worker && !st.freeze) runTick();
   const data = snapshot();
+  if(!document.getElementById('studio'))window.dispatchEvent(new CustomEvent('atlas-state',{detail:{
+    active:current().id,tier:tr?'BIOME':st.lab?'SPECIMEN':'COSMIC',peel:stops[Math.round(st.layer)],sense:st.sense?current().focus:'normal',comparison:st.compare,environment:{...st.e},telemetry:data
+  }}));
   events.dispatchEvent(new CustomEvent('tick', { detail: data }));
   if (ws?.readyState === 1 && ws.bufferedAmount < 16384) ws.send(JSON.stringify(data));
 }, 200);

@@ -15,7 +15,7 @@ public class BioTelemetryHandler extends TextWebSocketHandler implements WebSock
  private final SpecimenCatalogService catalog;
  private final ObjectMapper json;
  public BioTelemetryHandler(SpecimenCatalogService service,ObjectMapper json){catalog=service;this.json=json;}
- public void registerWebSocketHandlers(WebSocketHandlerRegistry registry){registry.addHandler(this,"/ws/telemetry/*");}
+ public void registerWebSocketHandlers(WebSocketHandlerRegistry registry){registry.addHandler(this,"/ws/telemetry/*").setAllowedOrigins("http://localhost:4178","http://127.0.0.1:4178");}
  public void afterConnectionEstablished(WebSocketSession session)throws Exception{
  String path=session.getUri().getPath();
  try{sessions.put(session,catalog.get(path.substring(path.lastIndexOf('/')+1)));}
