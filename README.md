@@ -10,6 +10,38 @@ An interactive WebGL nature atlas and experimental 3D lab by [**waskel_Ji**](htt
 
 [![The OmniSphere atlas showing Earth from orbit, habitat pins and five species](media/orbit.jpg)](https://rahulwaskale99.github.io/omnisphere/)
 
+## Origins and the New Seven Wonders
+
+Choose **Worlds → Origins** or **Worlds → 7 Wonders**. Press **Replay** for five illustrated stages or drag the stage slider. **X-ray** returns to the finished model and reveals its interior.
+
+The 23 guides include short explanations, further reading and a question each. Correct answers are saved locally in this browser when storage is available. For the five original animals, choose the book icon on the atlas. In Worlds, open the guide below the title.
+
+| [Birth of Earth](https://rahulwaskale99.github.io/omnisphere/?world=earth) | [Inside Earth](https://rahulwaskale99.github.io/omnisphere/?world=earth) | [Asteroids](https://rahulwaskale99.github.io/omnisphere/?world=asteroids) |
+| --- | --- | --- |
+| ![Birth of Earth](media/formation.jpg) | ![Inside Earth](media/core.jpg) | ![Asteroids](media/asteroids.jpg) |
+
+| [Taj Mahal](https://rahulwaskale99.github.io/omnisphere/?world=taj) | [Inner dome](https://rahulwaskale99.github.io/omnisphere/?world=taj) |
+| --- | --- |
+| ![Taj Mahal](media/taj.jpg) | ![Inner dome](media/taj-inside.jpg) |
+
+| [Colosseum](https://rahulwaskale99.github.io/omnisphere/?world=colosseum) | [Underground corridors](https://rahulwaskale99.github.io/omnisphere/?world=colosseum) |
+| --- | --- |
+| ![Colosseum](media/colosseum.jpg) | ![Underground corridors](media/colosseum-inside.jpg) |
+
+| [Great Wall](https://rahulwaskale99.github.io/omnisphere/?world=wall) | [Petra](https://rahulwaskale99.github.io/omnisphere/?world=petra) |
+| --- | --- |
+| ![Great Wall](media/wall.jpg) | ![Petra](media/petra.jpg) |
+
+| [Machu Picchu](https://rahulwaskale99.github.io/omnisphere/?world=machu) | [Chichén Itzá](https://rahulwaskale99.github.io/omnisphere/?world=chichen) |
+| --- | --- |
+| ![Machu Picchu](media/machu.jpg) | ![Chichén Itzá](media/chichen.jpg) |
+
+| [Christ the Redeemer](https://rahulwaskale99.github.io/omnisphere/?world=rio) | [Field guide](https://rahulwaskale99.github.io/omnisphere/?world=tiger) |
+| --- | --- |
+| ![Christ the Redeemer](media/rio.jpg) | ![Field guide](media/guide.jpg) |
+
+Construction stages explain structural principles. Exact work sequences, relative dimensions, colors and hidden structures are illustrative. Early Earth uses artistic surface textures. The asteroid study shows one possible rubble pile. Sources are linked in each guide.
+
 ## Five new wildlife encounters
 
 [![Bengal tiger in bamboo at golden hour](media/tiger.jpg)](https://rahulwaskale99.github.io/omnisphere/?world=tiger)
@@ -72,7 +104,7 @@ npx tsc -p .
 npm start
 ```
 
-In another terminal from the repo root, run `mvn -f backend/pom.xml spring-boot:run`. With both services running, execute `node frontend/tools/backend.mjs`, `node frontend/tools/smoke.mjs`, `node frontend/tools/worlds.mjs` and `node frontend/tools/wildlife.mjs`. Browser checks use Chrome. The Worlds check writes screenshots to media when run locally.
+In another terminal from the repo root, run `mvn -f backend/pom.xml spring-boot:run`. With both services running, execute `node frontend/tools/backend.mjs`, `node frontend/tools/smoke.mjs`, `node frontend/tools/worlds.mjs` and `node frontend/tools/wildlife.mjs`. Browser checks use Chrome. Run `node frontend/tools/guide.mjs` and `node frontend/tools/chapters.mjs` for the guides and new scenes. The Worlds check writes screenshots to media when run locally.
 
 ## Bio-API
 

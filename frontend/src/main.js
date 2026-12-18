@@ -1,3 +1,4 @@
+import { guide, pages } from './features/FieldGuide';
 import { cartridgeWorker } from './dev/WasmCartridgeLoader';
 import { createScaleGrid, scaleTree } from './engine/TrueScaleArena';
 import { stops, unitToLayer } from './engine/XRayAnatomyShader';
@@ -664,31 +665,31 @@ on('sense', () => {
 function notes() {
   const s = current();
   modal(
-    'Field notes  /  ' + seq(st.i),
+    'Field guide  /  ' + seq(st.i),
     s.name,
     '<img class="heroImg" alt="' +
       s.name +
       '" src="' +
       cards[st.i].querySelector('img').getAttribute('src') +
-      '"><i class="caption">' +
-      s.latin +
-      ' · ' +
-      s.loc +
-      '</i><p>' +
-      s.fact +
-      '</p><p>' +
+      '">' +
+      '<details class="moreSense"><summary>How it senses the world</summary><p>' +
       s.sense +
-      '</p><p class="caption">Body measurements are examples. Pins mark illustrative habitats. Anatomy and motion are simplified 3D studies.</p><div class="line"><a href="credits.html" target="_blank">Sources and credits ' +
+      '</p></details><div class="line"><a href="credits.html" target="_blank">Sources and credits ' +
       icon('up') +
       '</a><button class="primary" id="start">' +
       icon('box') +
       ' Open Bio Lab</button></div>',
   );
+  panel.querySelector('img').after(guide(s.id));
   on('start', () => {
     dialog.close();
     enter();
   });
 }
+window.openFieldGuide = (id) => {
+  modal('Worlds  /  Field guide', pages[id].name, '');
+  panel.append(guide(id));
+};
 on('info', notes);
 const { command } = SpatialCommandPalette({
   worlds,
@@ -898,10 +899,10 @@ const events = new EventTarget();
 window.OmniSphere = Object.freeze({
   connect(endpoint, receive) {
     const socket = new WebSocket(endpoint);
-    socket.onmessage = event => {
+    socket.onmessage = (event) => {
       const telemetry = JSON.parse(event.data);
       receive(telemetry);
-      window.dispatchEvent(new CustomEvent('atlas-state',{detail:{telemetry}}));
+      window.dispatchEvent(new CustomEvent('atlas-state', { detail: { telemetry } }));
     };
     return () => socket.close();
   },
@@ -971,9 +972,20 @@ setInterval(() => {
   if (document.hidden) return;
   if (worker && !st.freeze) runTick();
   const data = snapshot();
-  if(!document.getElementById('studio'))window.dispatchEvent(new CustomEvent('atlas-state',{detail:{
-    active:current().id,tier:tr?'BIOME':st.lab?'SPECIMEN':'COSMIC',peel:stops[Math.round(st.layer)],sense:st.sense?current().focus:'normal',comparison:st.compare,environment:{...st.e},telemetry:data
-  }}));
+  if (!document.getElementById('studio'))
+    window.dispatchEvent(
+      new CustomEvent('atlas-state', {
+        detail: {
+          active: current().id,
+          tier: tr ? 'BIOME' : st.lab ? 'SPECIMEN' : 'COSMIC',
+          peel: stops[Math.round(st.layer)],
+          sense: st.sense ? current().focus : 'normal',
+          comparison: st.compare,
+          environment: { ...st.e },
+          telemetry: data,
+        },
+      }),
+    );
   events.dispatchEvent(new CustomEvent('tick', { detail: data }));
   if (ws?.readyState === 1 && ws.bufferedAmount < 16384) ws.send(JSON.stringify(data));
 }, 200);
@@ -1126,4 +1138,4 @@ function worlds(id = 'jelly') {
 }
 on('worlds', () => worlds());
 const world = params.get('world');
-if (['lion','tiger','angler','comb','squid','jelly', 'cells', 'sequoia', 'rex', ...species.map((s) => s.id)].includes(world)) worlds(world);
+if (Object.hasOwn(pages, world)) worlds(world);

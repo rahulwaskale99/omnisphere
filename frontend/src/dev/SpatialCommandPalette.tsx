@@ -1,3 +1,4 @@
+import { chapters, wonders } from '../features/Chapters';
 export function SpatialCommandPalette(context: Record<string, any>) {
   const { worlds, icon, modal, esc, $, search, panel, measure, cards, species, dialog, st, select, on } =
     context;
@@ -24,6 +25,17 @@ export function SpatialCommandPalette(context: Record<string, any>) {
       const q = input.value,
         found = search(q);
       const extra = [
+        ...Object.entries(chapters).map(([id, c]) => [
+          id,
+          c.name,
+          (
+            c.place +
+            ' ' +
+            (id in wonders ? '7 wonders architecture construction' : 'space formation origins') +
+            ' ' +
+            c.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          ).toLowerCase(),
+        ]),
         ['tiger', 'Bengal tiger', 'big cat panthera tigris forest stripes'],
         ['lion', 'African lion', 'big cat panthera leo savanna mane'],
         ['squid', 'Vampire squid', 'deep sea marine ocean bioluminescent alien cephalopod'],

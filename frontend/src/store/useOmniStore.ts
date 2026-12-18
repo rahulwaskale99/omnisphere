@@ -1,5 +1,7 @@
 import { create } from 'zustand';
+import type { ChapterId } from '../features/Chapters';
 export type World =
+  | ChapterId
   | 'lion'
   | 'tiger'
   | 'angler'

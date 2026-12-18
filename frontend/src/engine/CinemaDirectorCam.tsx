@@ -1,3 +1,4 @@
+import { chapters } from '../features/Chapters';
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
@@ -51,8 +52,8 @@ export function CinemaDirectorCam() {
   const wide = world === 'lion' || world === 'tiger';
   const portrait = useOmniStore((s) => s.portrait);
   const ideal = Math.max(
-    wide ? 9.3 : world === 'squid' ? 9.5 : 8.6,
-    ((wide ? 8.3 : 5.3) * size.height) / size.width,
+    world in chapters ? 10.7 : wide ? 9.3 : world === 'squid' ? 9.5 : 8.6,
+    ((wide ? 8.3 : world === 'taj' ? 9.1 : world in chapters ? 7.6 : 5.3) * size.height) / size.width,
   );
   const distance = wide ? Math.min(9.6, ideal) : ideal;
   useEffect(() => {

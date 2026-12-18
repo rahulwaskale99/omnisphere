@@ -1,3 +1,5 @@
+import { origins, wonders, chapters, chapterLabels } from '../features/Chapters';
+import { ChapterScene } from './Origins';
 import * as T from 'three';
 import { useState, useMemo, useRef, useEffect, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -351,7 +353,7 @@ function ExternalModel({ url }: { url: string }) {
   const { scene } = useGLTF(url, './assets/draco/');
   return <primitive object={scene} />;
 }
-export function EcosystemDiorama({ model }: { model: string }) {
+export function EcosystemDiorama({ model, step, xray }: { model: string; step: number; xray: boolean }) {
   const { world, hour } = useOmniStore();
   const day = Math.max(0, sin(((hour - 6) * pi) / 12)),
     land = catWorld(world) || world === 'sequoia' || world === 'rex';
@@ -370,6 +372,13 @@ export function EcosystemDiorama({ model }: { model: string }) {
             ? '#03566b'
             : '#001426';
   const rex = useMemo(() => reference(2), []);
+  if (!model && world in chapters)
+    return (
+      <>
+        <ChapterScene key={world} id={world} step={step} xray={xray} />
+        <CinemaDirectorCam />
+      </>
+    );
   return (
     <>
       <color attach="background" args={[bg]} />
@@ -455,8 +464,31 @@ const labels = {
 function Studio({ exit }: { exit: () => void }) {
   const { world, year, hour, rain, director, portrait, peel, change } = useOmniStore();
   const [model, setModel] = useState('');
+  const [step, setStep] = useState(4),
+    [xray, setXray] = useState(false),
+    [playing, setPlaying] = useState(false);
+  const category = world in origins ? 'Origins' : world in wonders ? '7 Wonders' : 'Nature';
+  const chapter = model ? null : chapters[world];
+  const groups = { Nature: labels, Origins: chapterLabels(origins), '7 Wonders': chapterLabels(wonders) };
+  function pick(id: string) {
+    setModel('');
+    setStep(4);
+    setPlaying(false);
+    setXray(false);
+    change({ portrait: false, world: id as World, peel: 0, hour: solar(id) });
+  }
   useEffect(() => {
-    if (director) return soundscape(catWorld(world) || world === 'sequoia' || world === 'rex');
+    if (!playing) return;
+    if (step >= 4) {
+      setPlaying(false);
+      return;
+    }
+    const timer = setTimeout(() => setStep(step + 1), 4200);
+    return () => clearTimeout(timer);
+  }, [playing, step]);
+  useEffect(() => {
+    if (director && !(world in origins))
+      return soundscape(world in wonders || catWorld(world) || world === 'sequoia' || world === 'rex');
   }, [director, world]);
   useEffect(
     () => () => {
@@ -479,7 +511,7 @@ function Studio({ exit }: { exit: () => void }) {
         gl={{ toneMapping: T.ACESFilmicToneMapping, antialias: true }}
         dpr={[0.7, 1.35]}
       >
-        <EcosystemDiorama model={model} />
+        <EcosystemDiorama model={model} step={step} xray={xray} />
       </Canvas>
       <div className="cinHead">
         <button className="secondary" onClick={exit}>
@@ -500,112 +532,189 @@ function Studio({ exit }: { exit: () => void }) {
         <div className="micro accent" style={{ textTransform: 'none' }}>
           waskel_Ji / omnisphere
         </div>
-        <h2>{model ? 'Local GLB' : { ...names, ...labels }[world]}</h2>
+        <h2>{model ? 'Local GLB' : (chapter?.name ?? { ...names, ...labels }[world])}</h2>
         <p>
-          {notes[world] ??
-            (animalKeys.includes(world)
-              ? 'Orbit study · slow motion'
-              : world === 'cells'
-                ? 'A symbolic human figure made of red blood cells. Zoom into the blood.'
-                : world === 'sequoia'
-                  ? Math.round(85 * (0.05 + 0.95 * Math.sqrt((age + 1) / 2527))) +
-                    ' m · modeled height · ' +
-                    (year >= 1969
-                      ? 'Moon landing era'
-                      : year >= 1440
-                        ? 'European printing era'
-                        : year >= 79
-                          ? 'After the Vesuvius eruption'
-                          : 'Antiquity')
-                  : world === 'jelly'
-                    ? 'Midwater · a bioluminescent study'
-                    : 'Late Cretaceous · scale reconstruction')}
+          {model
+            ? 'Imported model'
+            : (chapter?.place ??
+              notes[world] ??
+              (animalKeys.includes(world)
+                ? 'Orbit study · slow motion'
+                : world === 'cells'
+                  ? 'A symbolic human figure made of red blood cells. Zoom into the blood.'
+                  : world === 'sequoia'
+                    ? Math.round(85 * (0.05 + 0.95 * Math.sqrt((age + 1) / 2527))) +
+                      ' m · modeled height · ' +
+                      (year >= 1969
+                        ? 'Moon landing era'
+                        : year >= 1440
+                          ? 'European printing era'
+                          : year >= 79
+                            ? 'After the Vesuvius eruption'
+                            : 'Antiquity')
+                    : world === 'jelly'
+                      ? 'Midwater · a bioluminescent study'
+                      : 'Late Cretaceous · scale reconstruction'))}
         </p>
+        {!model && (
+          <button className="guideOpen secondary" onClick={() => window['openFieldGuide'](world)}>
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              aria-hidden="true"
+            >
+              <path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21" />
+            </svg>
+            {chapter ? (world in wonders ? 'How it was built' : 'How it formed') : 'Field guide'}{' '}
+            <span>+ Quiz</span>
+          </button>
+        )}
       </div>
       <div className="cinBar glass">
-        <div className="tiles">
-          {Object.entries(labels).map(([id, label]) => (
+        <div className="worldTabs">
+          {Object.keys(groups).map((k) => (
             <button
-              key={id}
-              className={world === id ? 'active' : ''}
+              key={k}
+              aria-pressed={category === k}
               onClick={() => {
-                setModel('');
-                change({ portrait: false, world: id as World, peel: 0, hour: solar(id) });
+                if (category !== k) pick(Object.keys(groups[k])[0]);
               }}
             >
-              {label}
+              {k}
             </button>
           ))}
-          <label>
-            + GLB
-            <input
-              hidden
-              type="file"
-              accept=".glb"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) {
-                  change({ portrait: false });
-                  setModel(URL.createObjectURL(file));
-                }
-              }}
-            />
-          </label>
         </div>
-        <div className="cinRow">
-          {world === 'cells' ? (
+        <div className="tiles">
+          {Object.entries(groups[category]).map(([id, label]) => (
+            <button key={id} className={world === id ? 'active' : ''} onClick={() => pick(id)}>
+              {String(label)}
+            </button>
+          ))}
+          {category === 'Nature' && (
             <label>
-              Cellular zoom
+              + GLB
               <input
-                type="range"
-                value={peel * 100}
-                onChange={(e) =>
-                  change({ peel: +e.target.value / 100, tier: +e.target.value > 50 ? 'CELLULAR' : 'SPECIMEN' })
-                }
+                hidden
+                type="file"
+                accept=".glb"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    change({ portrait: false });
+                    setModel(URL.createObjectURL(file));
+                  }
+                }}
               />
             </label>
-          ) : (
-            <>
-              <label>
-                {String(hour).padStart(2, '0')}:00 ·{' '}
-                {hour === 0 ? 'Midnight' : hour === 17 ? 'Golden hour' : 'Solar time'}
-                <input
-                  aria-label="Hour"
-                  type="range"
-                  min={0}
-                  max={23}
-                  value={hour}
-                  onChange={(e) => change({ hour: +e.target.value })}
-                />
-              </label>
-              <button onClick={() => change({ rain: !rain })}>
-                {['jelly', 'squid', 'comb', 'angler'].includes(world)
-                  ? rain
-                    ? 'Clear water'
-                    : 'Marine snow'
-                  : rain
-                    ? 'Clear skies'
-                    : 'Monsoon'}
-              </button>
-            </>
-          )}
-          {world === 'sequoia' && (
-            <>
-              <label>
-                {Math.abs(year)} {year < 0 ? 'BC' : 'AD'}
-                <input
-                  aria-label="Historical year"
-                  type="range"
-                  min="-500"
-                  max="2026"
-                  value={year}
-                  onChange={(e) => change({ year: +e.target.value })}
-                />
-              </label>
-              <LayerPeelerDial value={peel} change={(peel) => change({ peel })} />
-            </>
           )}
         </div>
+        {chapter ? (
+          <div className="timeline">
+            <div>
+              <button
+                onClick={() => {
+                  setXray(false);
+                  if (playing) {
+                    setPlaying(false);
+                  } else {
+                    if (step === 4) setStep(0);
+                    setPlaying(true);
+                  }
+                }}
+              >
+                {playing ? 'Pause' : step === 4 ? 'Replay' : 'Play'}
+              </button>
+              <label>
+                Stage {step + 1}/5
+                <input
+                  type="range"
+                  aria-label="Build stage"
+                  min="0"
+                  max="4"
+                  value={step}
+                  onChange={(e) => {
+                    setPlaying(false);
+                    setXray(false);
+                    setStep(+e.target.value);
+                  }}
+                />
+              </label>
+              <button
+                aria-pressed={xray}
+                onClick={() => {
+                  setPlaying(false);
+                  setStep(4);
+                  setXray(!xray);
+                }}
+              >
+                X-ray
+              </button>
+            </div>
+            <p aria-live="polite">{xray ? 'Model / ' + chapter.inside : chapter.steps[step]}</p>
+          </div>
+        ) : (
+          <div className="cinRow">
+            {world === 'cells' ? (
+              <label>
+                Cellular zoom
+                <input
+                  type="range"
+                  value={peel * 100}
+                  onChange={(e) =>
+                    change({
+                      peel: +e.target.value / 100,
+                      tier: +e.target.value > 50 ? 'CELLULAR' : 'SPECIMEN',
+                    })
+                  }
+                />
+              </label>
+            ) : (
+              <>
+                <label>
+                  {String(hour).padStart(2, '0')}:00 ·{' '}
+                  {hour === 0 ? 'Midnight' : hour === 17 ? 'Golden hour' : 'Solar time'}
+                  <input
+                    aria-label="Hour"
+                    type="range"
+                    min={0}
+                    max={23}
+                    value={hour}
+                    onChange={(e) => change({ hour: +e.target.value })}
+                  />
+                </label>
+                <button onClick={() => change({ rain: !rain })}>
+                  {['jelly', 'squid', 'comb', 'angler'].includes(world)
+                    ? rain
+                      ? 'Clear water'
+                      : 'Marine snow'
+                    : rain
+                      ? 'Clear skies'
+                      : 'Monsoon'}
+                </button>
+              </>
+            )}
+            {world === 'sequoia' && (
+              <>
+                <label>
+                  {Math.abs(year)} {year < 0 ? 'BC' : 'AD'}
+                  <input
+                    aria-label="Historical year"
+                    type="range"
+                    min="-500"
+                    max="2026"
+                    value={year}
+                    onChange={(e) => change({ year: +e.target.value })}
+                  />
+                </label>
+                <LayerPeelerDial value={peel} change={(peel) => change({ peel })} />
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
