@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OmniSphere · Living Atlas</title>
+<meta name="theme-color" content="#020911">
+<meta name="description" content="Orbit Earth and dive into living 3D species. Peel back anatomy, play with environmental conditions, compare size and create a classroom challenge.">
+<meta property="og:image" content="https://rahulwaskale99.github.io/omnisphere/media/orbit.jpg">
+<meta property="og:title" content="OmniSphere · Living Atlas by waskel_Ji">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./logo.svg"><link rel="stylesheet" href="./style.css">
+<link rel="preload" crossorigin="anonymous" as="image" href="assets/day.jpg"><link rel="preload" crossorigin="anonymous" as="image" href="assets/clouds.jpg">
+</head><body>
+<canvas id="viewport" aria-label="Drag to orbit. Scroll or pinch to zoom."></canvas>
+<div id="shade"></div>
+<div class="atlas" id="spots"></div>
+<header>
+<button class="brand" id="brand" aria-label="OmniSphere home"><img alt="" src="logo.svg">Omni<span>Sphere</span></button>
+<nav><button id="atlas" class="active"><i data-i="globe"></i>Explorer</button><button id="lab"><i data-i="scan"></i>Bio Lab</button><button id="worlds"><i data-i="compass"></i>Worlds</button><button id="classroom"><i data-i="class"></i>Classroom</button></nav>
+<div class="actions">
+<button id="search" class="glass" aria-label="Search species or commands"><i data-i="search"></i><span>Search atlas</span><kbd>⌘ K</kbd></button>
+<button class="circle" id="sound" aria-label="Toggle ambient audio" title="Ambient audio"><i data-i="mute"></i></button>
+<button class="circle" id="expand" aria-label="Full screen" title="Full screen"><i data-i="expand"></i></button>
+<button class="circle" id="more" aria-label="More tools" title="Tools and settings"><i data-i="more"></i></button>
+</div>
+</header>
+<main class="atlas">
+<div id="intro">
+<div class="micro tag"><span class="dot"></span><span id="habitat"></span></div>
+<h1 id="name">Blue Whale</h1>
+<div class="latin" id="latin"></div>
+<p id="copy"></p>
+<div id="details"></div>
+<div class="cta"><button class="primary" id="dive"><i data-i="box"></i>Explore in 3D<i data-i="arrow"></i></button><button id="info" class="circle" title="Species notes" aria-label="Species notes"><i data-i="book"></i></button></div>
+</div>
+<div id="orbTools">
+<button id="sun" class="circle" aria-label="Day and night controls" title="Solar lighting"><i data-i="sun"></i></button>
+<button id="north" class="circle" aria-label="Recenter globe" title="Recenter globe"><i data-i="focus"></i></button>
+</div>
+<div id="deck">
+<div class="deckline"><div class="micro"><i data-i="layers"></i>Species index <span id="count"></span></div><div class="hint"><i data-i="mouse"></i>Scroll to explore<span></span><i data-i="hand"></i>Drag to orbit</div><div class="pair"><button id="prev" aria-label="Previous species"><i data-i="left"></i></button><button id="next" aria-label="Next species"><i data-i="right"></i></button></div></div>
+<div id="cards"></div>
+</div>
+</main>
+<section class="lab">
+<div id="labTitle"><button id="back" class="bare"><i data-i="back"></i>Back to Earth</button><h2 id="specimen"></h2><button id="switch" class="mini"><i data-i="layers"></i><span id="subname"></span><i data-i="down"></i></button></div>
+<div id="anatomy" class="glass">
+<div class="micro"><i data-i="layers"></i>Anatomy</div>
+<div id="layers"><input type="range" id="peel" min="0" max="1" step=".01" value="0" aria-label="Peel anatomy layers"><div id="layerButtons"></div></div>
+</div>
+<button id="meters" class="glass" aria-label="Simulated telemetry and Bio-API"><span class="micro"><span class="dot"></span>Simulation<i data-i="up"></i></span><span id="pulse"></span><canvas id="ecg" width="320" height="68"></canvas><span id="vitals"></span></button>
+<div id="hotspots"></div><div id="hint"></div>
+<div id="drawers" hidden class="glass"></div>
+<div id="toolbar" class="glass">
+<button id="play" aria-label="Pause motion" title="Pause motion"><i data-i="pause"></i></button>
+<button id="env"><i data-i="sliders"></i>Environment</button>
+<button id="compare"><i data-i="ruler"></i>Compare size</button>
+<button id="sense"><i data-i="eye"></i>Senses</button>
+<button id="reset" title="Reset view" aria-label="Reset view"><i data-i="reset"></i></button>
+<button id="share"><i data-i="camera"></i>Field card</button>
+</div>
+</section>
+<footer><button id="signature"><b>waskel_Ji</b><small>omnisphere</small></button><button id="dev" title="Developer tools"><i data-i="code"></i>Dev tools</button><a href="https://github.com/rahulwaskale99/omnisphere" target="_blank" rel="noopener" aria-label="GitHub source"><i data-i="github"></i><span>GitHub</span></a><span id="status"><span class="dot"></span>System online</span></footer>
+<div id="flight"><b></b></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dialog"><div class="modalhead"><span class="micro" id="section"></span><button class="circle" id="close" aria-label="Close"><i data-i="x"></i></button></div><h2 id="title"></h2><div id="panel"></div></dialog>
+<noscript>Enable JavaScript to explore OmniSphere.</noscript>
+<script src="app.js" defer></script></body></html>

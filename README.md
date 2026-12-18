@@ -1,0 +1,85 @@
+# OmniSphere
+
+**Orbit Earth. Dive into the Atlantic. Follow a whale's heartbeat.**
+
+[Launch the living atlas](https://rahulwaskale99.github.io/omnisphere/) · [Crown jelly](https://rahulwaskale99.github.io/omnisphere/?world=jelly) · [Human cells](https://rahulwaskale99.github.io/omnisphere/?world=cells) · [Whale anatomy](https://rahulwaskale99.github.io/omnisphere/?view=lab&species=whale&layer=3) · [Animated flight](media/flight.gif)
+
+## About
+
+An interactive WebGL nature atlas and experimental 3D lab by [**waskel_Ji**](https://github.com/rahulwaskale99). Open the atlas on a phone or computer. Drag the globe, choose a pin and scroll into the habitat.
+
+[![The OmniSphere atlas showing Earth from orbit, habitat pins and five species](media/orbit.jpg)](https://rahulwaskale99.github.io/omnisphere/)
+
+| [Midnight jellyfish](https://rahulwaskale99.github.io/omnisphere/?world=jelly) | [A person drawn with red blood cells](https://rahulwaskale99.github.io/omnisphere/?world=cells) |
+| --- | --- |
+| ![Luminescent jellyfish](media/jelly.jpg) | ![Cellular portrait](media/cells.jpg) |
+| [Blue whale](https://rahulwaskale99.github.io/omnisphere/?view=lab&species=whale) | [Heart and circulation](https://rahulwaskale99.github.io/omnisphere/?view=lab&species=whale&layer=3) |
+| ![Swimming whale](media/whale.jpg) | ![Transparent anatomy with pulse marker](media/heart.jpg) |
+| [Great white shark](https://rahulwaskale99.github.io/omnisphere/?view=lab&species=shark) | [Scale arena](https://rahulwaskale99.github.io/omnisphere/?view=lab&species=whale&ref=1) |
+| ![Shark](media/shark.jpg) | ![A whale and school bus](media/scale.jpg) |
+
+<details><summary>Watch the flight from orbit to anatomy</summary>
+
+![Animated recording of the atlas and Bio Lab](media/flight.gif)
+
+</details>
+
+[See all captures](media) · [Giant sequoia](https://rahulwaskale99.github.io/omnisphere/?world=sequoia) · [Try a mystery](https://rahulwaskale99.github.io/omnisphere/?challenge=identity&key=51)
+
+## Explore
+
+- In **Bio Lab**, drag to orbit. Press 1 through 5 to move between the surface, muscle, support structures, organs and nerves. Tap a label to inspect it. Space pauses motion.
+- Change temperature, gravity, depth and oxygen in **Environment**. Compare a model with a diver, bus, T. rex or sequoia. At true scale, microscopic subjects can fall below a pixel.
+- **Senses** illustrates calls, electric fields, magnification, ultraviolet guides or contact. **Field card** exports PNG, WebM on supported browsers and an interactive link. The URL contains your scenario settings.
+- Open **Worlds** for the animated jellyfish, cellular portrait, tree chronology and dinosaur study. Try Director mode with sound. Use the three-dot menu from Bio Lab for a tracking shot of the active animal. Worlds can load a local self-contained GLB including Draco-compressed meshes.
+- **Classroom** creates identification and food-link challenges for the five Bio Lab animals. Answers stay on the device. These are self-checks, not secured exams.
+- Press Ctrl / Cmd + K. Try `size < 2cm`, `compare: whale vs falcon speed`, `bioluminescent AND depth > 2000m` and `era: cretaceous`.
+
+## Running locally
+
+The repository root contains the built static app for GitHub Pages. The browser uses WebGL 2. After the Offline ready indicator appears on the hosted build, reload without a connection to revisit the built-in scenes.
+
+```sh
+git clone https://github.com/rahulwaskale99/omnisphere.git
+cd omnisphere
+docker compose up --build
+```
+
+Open [localhost:4178](http://localhost:4178). The Java service listens on port 8080. To rebuild or run individual pieces without Docker, use Node.js 22+, Java 21 and Maven 3.9+.
+
+```sh
+cd frontend
+npm ci
+npm run build
+npm test
+npx tsc -p .
+npm start
+```
+
+In another terminal from the repo root, run `mvn -f backend/pom.xml spring-boot:run`. With both services running, execute `node frontend/tools/backend.mjs`, `node frontend/tools/smoke.mjs` and `node frontend/tools/worlds.mjs`. Browser checks use Chrome. The Worlds check writes screenshots to media when run locally.
+
+## Bio-API
+
+The public site runs a local model. Try this in the browser console.
+
+```js
+console.table(OmniSphere.snapshot().species)
+const stop = OmniSphere.subscribe(frame => console.log(frame.selected, frame.seconds))
+stop()
+```
+
+The optional Node dev server relays local browser frames at `ws://127.0.0.1:4178/live` when enabled in Dev tools. The Spring service generates independent synthetic samples every 250 ms. GitHub Pages hosts static assets only.
+
+```sh
+curl 'http://localhost:8080/api/specimens?query=ocean'
+curl 'http://localhost:8080/api/specimens/sequoia/timeline'
+curl -H 'Content-Type: application/json' -d '{"id":"shark","mode":"food"}' http://localhost:8080/api/challenges
+```
+
+Connect a WebSocket client to `ws://localhost:8080/ws/telemetry/whale`. Replace whale with shark, falcon, bee, bear, rex, jelly or sequoia. [Build a Rust simulation cartridge](wasm-sdk/README.md) or choose **Rust boids** in Dev tools.
+
+## Model scope and credits
+
+The atlas uses original procedural meshes and shader motion. The Worlds renderer uses React Three Fiber, HDR lighting, depth of field, fog and threshold bloom. The camera, lighting and models are artistic studies. Anatomy, blood cells, habitat pins, sensory effects, energy usage, survival indicators and growth rings are illustrative. They are unsuitable for clinical, animal-care or ecological predictions. Daylight defaults to cinematic lighting. The sun control switches to an approximate current UTC solar angle.
+
+[Data sources and image attributions](https://rahulwaskale99.github.io/omnisphere/credits.html) · [Source credits](credits.html) · [Library notices](assets/licenses.txt)

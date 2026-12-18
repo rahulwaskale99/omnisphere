@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.hdr binary
+*.wasm binary
+*.jpg binary
+*.png binary
+*.woff2 binary

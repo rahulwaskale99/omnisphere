@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: omnisphere
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never

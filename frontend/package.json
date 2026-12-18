@@ -1,0 +1,42 @@
+{
+  "name": "omnisphere",
+  "version": "1.0.0",
+  "description": "Interactive 3D species atlas, scale arena and biology playground.",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node tools/serve.mjs",
+    "test": "node --test",
+    "smoke": "node tools/smoke.mjs"
+  },
+  "author": "waskel_Ji",
+  "type": "module",
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource-variable/space-grotesk": "5.3.1",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/postprocessing": "^3.2.2",
+    "esbuild": "0.25.11",
+    "gsap": "^3.15.1",
+    "lucide": "0.542.0",
+    "lucide-react": "^1.94.0",
+    "playwright-core": "1.66.0",
+    "postprocessing": "^6.38.0",
+    "tailwindcss": "^4.3.5",
+    "three": "0.180.0",
+    "vite": "^6.4.1",
+    "wabt": "1.0.39",
+    "ws": "8.23.3",
+    "zustand": "^5.1.0"
+  },
+  "private": true,
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.180.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2"
+  }
+}

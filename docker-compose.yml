@@ -1,0 +1,11 @@
+services:
+  api:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8080:8080"
+  atlas:
+    build: .
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:4178:80"
