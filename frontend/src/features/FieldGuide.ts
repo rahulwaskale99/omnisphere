@@ -1,3 +1,4 @@
+import { profiles } from './NaturalHistory';
 import { chapters, origins } from './Chapters';
 import type { World } from '../store/useOmniStore';
 import { species } from '../data.js';
@@ -216,6 +217,7 @@ export function guide(id: World) {
   // Copy is bundled with the atlas. No location or user input enters the template.
   section.innerHTML = `
  <i>${p.latin}</i>
+ ${profiles[id] ? '<p class="guideIntro">' + profiles[id][1] + '</p>' : ''}
  <dl><div><dt>${id in chapters ? 'Setting' : id === 'cells' ? 'Location' : 'Habitat'}</dt><dd>${p.location}</dd></div>
  <div><dt>${id in chapters ? 'Materials' : id === 'cells' ? 'Role' : id === 'sequoia' ? 'Growth needs' : 'Diet'}</dt><dd>${p.food}</dd></div></dl>
  <p>${p.fact}</p>
@@ -257,5 +259,12 @@ export function guide(id: World) {
             : 'Correct! ' + p.answer + ' is the answer.';
       }),
   );
+  if (profiles[id]) {
+    const reader = document.createElement('button');
+    reader.className = 'secondary';
+    reader.textContent = 'Read encyclopedia page';
+    reader.onclick = () => window['openCollection']('book', id);
+    section.querySelector('dl').before(reader);
+  }
   return section;
 }

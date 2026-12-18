@@ -508,8 +508,15 @@ function Studio({ exit }: { exit: () => void }) {
   const chapter = model ? null : chapters[world];
   useEffect(() => {
     const jump = () => pick('impact');
+    const animal = (e: CustomEvent) => {
+      if (Object.hasOwn({ ...names, ...labels }, e.detail)) pick(e.detail);
+    };
+    window.addEventListener('open-animal', animal);
     window.addEventListener('jump-impact', jump);
-    return () => window.removeEventListener('jump-impact', jump);
+    return () => {
+      window.removeEventListener('open-animal', animal);
+      window.removeEventListener('jump-impact', jump);
+    };
   }, []);
   const groups = { Nature: labels, Origins: chapterLabels(origins), '7 Wonders': chapterLabels(wonders) };
   function pick(id: string) {

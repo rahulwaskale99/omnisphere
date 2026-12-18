@@ -1,3 +1,4 @@
+import { animalBook, profileFor } from './AnimalBook';
 import { fossils } from './fossils';
 import { snapshot } from './countries';
 const regions = new Intl.DisplayNames(['en'], { type: 'region' });
@@ -57,16 +58,21 @@ export function collections({ modal, panel, dialog, worlds }) {
   let pending;
   function url(key, value) {
     const u = new URL(location.href);
-    for (const p of ['fossil', 'country']) u.searchParams.delete(p);
+    for (const p of ['book', 'fossil', 'country']) u.searchParams.delete(p);
     if (key) u.searchParams.set(key, value);
     history.replaceState(history.state, '', u);
   }
   dialog.addEventListener('close', () => {
     pending?.abort();
-    if (location.search.includes('fossil=') || location.search.includes('country=')) url();
+    if (
+      location.search.includes('book=') ||
+      location.search.includes('fossil=') ||
+      location.search.includes('country=')
+    )
+      url();
   });
   const tabs =
-    '<div class="collectionTabs"><button data-c="country">Wildlife by country</button><button data-c="fossil">Fossil hall</button><button data-c="impact">Asteroid impact ↗</button></div>';
+    '<div class="collectionTabs"><button data-c="book">Animal book</button><button data-c="country">Wildlife by country</button><button data-c="fossil">Fossil hall</button><button data-c="impact">Asteroid impact ↗</button></div>';
   let code = 'IN',
     index = 0,
     group = 'Mammals';
@@ -74,7 +80,7 @@ export function collections({ modal, panel, dialog, worlds }) {
     pending?.abort();
     modal(
       'OmniSphere / Collections',
-      kind === 'country' ? 'Wildlife atlas' : 'Dinosaur fossils',
+      kind === 'book' ? 'Animal encyclopedia' : kind === 'country' ? 'Wildlife atlas' : 'Dinosaur fossils',
       tabs + '<div id="collection"></div>',
     );
     for (const btn of panel.querySelectorAll('[data-c]')) {
@@ -90,6 +96,7 @@ export function collections({ modal, panel, dialog, worlds }) {
     }
     const box = panel.querySelector('#collection');
     const get = (s) => box.querySelector(s);
+    if (kind === 'book') return animalBook(box, value, { open, url, inspect, worlds, dialog });
     if (kind === 'fossil') {
       const found = fossils.findIndex((f) => f[0].toLowerCase() === value);
       if (found >= 0) index = found;
@@ -180,7 +187,7 @@ export function collections({ modal, panel, dialog, worlds }) {
       more = get('#loadMore');
     let offset = 0;
     const seen = new Set();
-    function card(name, taxon, key, speciesKey, image) {
+    function card(name, taxon, key, speciesKey, image, record) {
       if (!name || !Number.isInteger(key) || !Number.isInteger(speciesKey) || seen.has(name)) return;
       seen.add(name);
       const entry = document.createElement('article');
@@ -214,12 +221,45 @@ export function collections({ modal, panel, dialog, worlds }) {
       }
       const title = document.createElement('button');
       title.textContent = name;
+      title.setAttribute('aria-expanded', 'false');
       const note = document.createElement('div');
       note.hidden = true;
       title.onclick = async () => {
         note.hidden = !note.hidden;
+        entry.classList.toggle('expanded', !note.hidden);
         title.setAttribute('aria-expanded', String(!note.hidden));
         if (note.hidden || note.childNodes.length) return;
+        const local = profileFor(name);
+        const classes = {
+          Aves: 'a bird',
+          Mammalia: 'a mammal',
+          Reptilia: 'a reptile',
+          Squamata: 'a lizard or snake relative',
+          Amphibia: 'an amphibian',
+          Insecta: 'an insect',
+          Arachnida: 'an arachnid',
+          Actinopterygii: 'a ray-finned fish',
+          Gastropoda: 'a snail or slug',
+          Bivalvia: 'a two-shelled mollusk',
+        };
+        const intro = document.createElement('p');
+        intro.textContent =
+          local?.intro ||
+          name +
+            ' is ' +
+            (classes[taxon] || 'an animal') +
+            (record?.family ? ' in the family ' + record.family : '') +
+            '.';
+        const sighting = document.createElement('p');
+        sighting.textContent =
+          'Recorded in ' + regions.of(code) + (record?.year ? ' in ' + record.year : '') + '.';
+        note.append(intro, sighting);
+        if (local) {
+          const read = document.createElement('button');
+          read.textContent = 'Read full profile';
+          read.onclick = () => open('book', local.id);
+          note.append(read);
+        }
         note.append(
           link('https://www.gbif.org/species/' + speciesKey, 'GBIF species ↗'),
           ' · ',
@@ -232,10 +272,12 @@ export function collections({ modal, panel, dialog, worlds }) {
           );
           if (!res.ok) return;
           const data = await res.json();
-          if (data.type === 'standard' && data.description) {
-            const p = document.createElement('p');
-            p.textContent = data.title + ' · ' + data.description;
-            note.prepend(p);
+          if (!local && data.type === 'standard' && data.extract) {
+            intro.textContent =
+              data.title +
+              ' - ' +
+              (data.extract.match(/^.{1,420}?[.!?](?=\s|$)/)?.[0] || data.description || intro.textContent);
+            note.append(' / ', link('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0'));
           }
         } catch {}
       };
@@ -275,7 +317,7 @@ export function collections({ modal, panel, dialog, worlds }) {
             Number(/by\/|by-sa\/|zero\//.test(b.media?.[0]?.license)) -
             Number(/by\/|by-sa\/|zero\//.test(a.media?.[0]?.license)),
         );
-        for (const x of sorted) card(x.species, x.class || x.phylum, x.key, x.speciesKey, x.media?.[0]);
+        for (const x of sorted) card(x.species, x.class || x.phylum, x.key, x.speciesKey, x.media?.[0], x);
         offset += result.results.length;
         more.hidden = result.endOfRecords || offset >= 100000;
         status.textContent =

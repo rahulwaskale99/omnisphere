@@ -18,6 +18,7 @@ try {
   };
   await p.goto(live || 'http://127.0.0.1:4178/');
   await p.locator('#library').click();
+  await p.locator('[data-c=country]').click();
   assert.equal(await p.locator('[aria-label="Country or territory"] option').count(), 250);
   await p.waitForSelector('.speciesRecords article');
   console.log(await p.locator('.dataStatus').innerText());
@@ -46,6 +47,7 @@ try {
   if (!live) await p.screenshot({ path: 'tmp/home-phone.jpg' });
   await p.context().setOffline(true);
   await p.locator('#library').click();
+  await p.locator('[data-c=country]').click();
   await p.waitForSelector('.speciesRecords article');
   assert.match(await p.locator('.dataStatus').innerText(), /Saved sample/);
   await p.context().setOffline(false);

@@ -2208,3 +2208,58 @@ dialog:has(#collection){width:min(94vw,950px)}
 .speciesRecords .inspectPhoto{cursor:zoom-in;display:block}
 #collection .boneRail button{display:grid;justify-items:center;gap:2px}
 @media(max-width:480px){.viewerTools{margin-top:6px}#viewBone{font-size:11px;padding:8px}}
+
+dialog:has(.bookWrap){width:min(1120px,96vw);max-height:96dvh;padding:19px 23px}
+dialog:has(.bookWrap) h2{margin:0 0 12px;font-size:27px}
+.bookWrap{display:grid;grid-template-columns:218px minmax(0,1fr);gap:18px}
+.bookIndex{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:9px;min-width:0;height:clamp(325px,calc(94dvh - 173px),865px)}
+#panel .bookIndex :is(input,select){padding:10px 12px;font-size:14px}
+.bookContents{overflow:auto;scrollbar-width:thin;position:relative;font-size:14px}
+.bookContents button{width:100%;gap:11px;justify-content:flex-start;text-align:left;font-size:13px;line-height:1.28;border-radius:11px;padding:8px}
+.bookContents img{width:46px;height:46px;object-fit:cover;border-radius:8px;flex:none}
+.bookContents button:hover{background:#163646}
+.bookContents button[aria-pressed=true]{color:var(--mint);background:#184344}
+.bookPage{height:clamp(325px,calc(94dvh - 173px),865px);background:#f6f2e7;color:#192b2a;overflow:auto;scrollbar-width:thin;border-radius:14px;padding:24px 32px}
+.folio,.turnPage,.bookLinks{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.folio{color:#22645b;font:600 11px monospace;letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid #bdc8bf;padding-bottom:10px}
+.bookPage button,.bookPage a,.bookPage summary{color:#12635b;cursor:pointer;font-size:13px;font-weight:600}
+.bookPage h3{font:normal clamp(30px,3vw,48px)/1.09 Georgia,serif;margin:14px 0 4px;letter-spacing:-.03em}
+.bookPage em{color:#486565;font:italic 17px Georgia,serif}
+.bookLead{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:19px}
+.bookLead figure{margin:0}
+.bookLead figure button{display:block;width:100%;cursor:zoom-in}
+.bookLead img{display:block;width:100%;height:clamp(190px,27vh,290px);border-radius:7px;object-fit:cover}
+.bookLead figcaption a{display:inline-block;color:#4c615e;font-size:11px;margin-top:5px}
+#panel .bookPage p{color:#213431;font:18px/1.47 Georgia,serif}
+.bookPage dl{font-size:14px;margin:10px 0 0}
+.bookPage dt,.bookNote b{color:#20695c;text-transform:uppercase;font:600 11px monospace;letter-spacing:1.4px}
+.bookPage dd{margin:3px 0 10px}
+.bookPage h4{margin:18px 0 6px;font:600 22px Georgia,serif}
+#panel .bookPage .bookNote{background:#e2ebdf;border-left:3px solid #287a67;padding:12px 15px;font-size:16px;margin:15px 0}
+.bookPage details{margin-bottom:14px}
+.bookLinks a{margin-right:auto;text-decoration:underline}
+.bookLinks button{padding:8px 13px;background:#19564c;color:white;border-radius:8px}
+.turnPage{border-top:1px solid #bdc8bf;padding-top:13px;margin-top:14px}
+.turnPage button:disabled{opacity:.4}
+.speciesRecords article.expanded{grid-column:1/-1}
+.speciesRecords article.expanded img{object-fit:contain;max-height:230px}
+#collection article.expanded p{font-size:15px;margin-bottom:5px}
+.collectionTabs{flex-wrap:wrap}
+.fieldGuide>.secondary{justify-self:start;padding:8px 12px;min-height:34px}
+@media(max-width:760px){
+dialog:has(.bookWrap){padding:12px;width:97vw}
+.bookWrap{display:block}
+.bookIndex{grid-template-columns:1fr 1fr;height:auto;gap:6px;margin-bottom:10px}
+.bookContents{grid-column:1/-1;display:flex;gap:5px}
+.bookContents button{width:auto;min-width:105px;padding:5px;font-size:11px;gap:6px}
+.bookContents img{width:32px;height:36px}
+.bookPage{height:auto;overflow:visible;padding:16px}
+.bookLead{display:block}
+.bookLead figure{margin-bottom:14px}
+.bookLead img{height:215px}
+#panel .bookPage p{font-size:17px}
+.collectionTabs{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.collectionTabs button{padding:7px 3px}
+}
+
+#collection .bookPage a{color:#135b50}.bookPage figure img{object-position:center}.bookPage button:focus-visible{outline-color:#135b50}#specimenViewer figcaption{position:absolute;bottom:5%;left:5%;background:#05121ddb;padding:10px;border-radius:9px}

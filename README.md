@@ -10,6 +10,16 @@ An interactive WebGL nature atlas and experimental 3D lab by [**waskel_Ji**](htt
 
 [![The OmniSphere atlas showing Earth from orbit, habitat pins and five species](media/orbit.jpg)](https://rahulwaskale99.github.io/omnisphere/)
 
+## Animal encyclopedia
+
+[Open the book](https://rahulwaskale99.github.io/omnisphere/?book=tiger) | [Red panda](https://rahulwaskale99.github.io/omnisphere/?book=panda) | [Axolotl](https://rahulwaskale99.github.io/omnisphere/?book=axolotl) | [Archaeopteryx](https://rahulwaskale99.github.io/omnisphere/?book=archaeopteryx)
+
+[![Bengal tiger page with a searchable index, photograph, habitat, diet and field note](media/book.jpg)](https://rahulwaskale99.github.io/omnisphere/?book=tiger)
+
+Browse 20 living animals and 12 dinosaurs. Search by name, habitat or food, choose a chapter, and save pages on this device. Each entry explains what the animal is. Look for expandable vocabulary on living animal pages and museum labels on fossils. Pages with 3D studies link directly to the scene.
+
+The illustrated book works offline after the first complete cache. [Mobile preview](media/book-phone.jpg) and [image credits](https://rahulwaskale99.github.io/omnisphere/credits.html#plates). Run `node frontend/tools/book.mjs` against the preview to check navigation and offline access.
+
 ## From orbit to the fossil hall
 
 [Watch an asteroid strike Earth](https://rahulwaskale99.github.io/omnisphere/?world=impact) · [Browse wildlife by country](https://rahulwaskale99.github.io/omnisphere/?country=IN) · [Visit the fossil hall](https://rahulwaskale99.github.io/omnisphere/?fossil=archaeopteryx)

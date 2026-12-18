@@ -1179,10 +1179,11 @@ function worlds(id = 'jelly') {
 }
 const openCollection = collections({ modal, panel, dialog, worlds });
 window.openCollection = openCollection;
-on('library', () => openCollection('country'));
+on('library', () => openCollection('book'));
 on('worlds', () => worlds());
 const world = params.get('world');
 if (Object.hasOwn(pages, world)) worlds(world);
 
-if (params.has('country')) openCollection('country', params.get('country').toUpperCase());
+if (params.has('book')) openCollection('book', params.get('book'));
+else if (params.has('country')) openCollection('country', params.get('country').toUpperCase());
 else if (params.has('fossil')) openCollection('fossil', params.get('fossil'));
