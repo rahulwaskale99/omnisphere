@@ -12,6 +12,23 @@ function chapter(
   return { name, place, material, steps, inside, question, answer, other, source };
 }
 export const origins = {
+  impact: chapter(
+    'Asteroid impact',
+    'Cinematic study / time and scale compressed',
+    'Rock, heat and airborne dust',
+    [
+      'A rocky body approaches Earth at high speed.',
+      'The atmosphere heats the incoming object and its wake.',
+      'At impact, energy heats and ejects material from the surface.',
+      'A shock wave travels outward as debris arcs back toward Earth.',
+      'Large impacts can send dust high into the atmosphere and reduce sunlight.',
+    ],
+    'Illustrative sequence',
+    'What can reduce sunlight after an impact?',
+    'Airborne dust',
+    ['Ocean tides', 'Gravity'],
+    'https://www.amnh.org/explore/ology/ology-cards/078-craters',
+  ),
   earth: chapter(
     'Birth of Earth',
     'Solar System · about 4.5 billion years ago',

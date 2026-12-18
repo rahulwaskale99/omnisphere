@@ -1,3 +1,4 @@
+import { collections } from './features/Collections';
 import { guide, pages } from './features/FieldGuide';
 import { cartridgeWorker } from './dev/WasmCartridgeLoader';
 import { createScaleGrid, scaleTree } from './engine/TrueScaleArena';
@@ -749,12 +750,47 @@ on('sound', () => {
 document.addEventListener('click', (e) => {
   if (e.target.closest('button') && sound) tone(520, 0.135, 0.014);
 });
+let idleTimer;
+function revealControls() {
+  clearTimeout(idleTimer);
+  document.body.classList.remove('immersive');
+  if (document.fullscreenElement || document.body.classList.contains('screenFallback')) {
+    idleTimer = setTimeout(() => {
+      if (!dialog.open && !document.body.classList.contains('challenge'))
+        document.body.classList.add('immersive');
+    }, 2600);
+  }
+}
+for (const event of [
+  'pointermove',
+  'pointerdown',
+  'pointerup',
+  'wheel',
+  'keydown',
+  'focusin',
+  'fullscreenchange',
+])
+  document.addEventListener(event, revealControls, { passive: true, capture: true });
+dialog.addEventListener('close', revealControls);
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.body.classList.remove('screenFallback');
+    revealControls();
+  }
+});
 on('expand', async () => {
+  if (document.body.classList.contains('screenFallback')) {
+    document.body.classList.remove('screenFallback');
+    revealControls();
+    return;
+  }
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
   } catch {
-    toast('Fullscreen is unavailable in this browser');
+    document.body.classList.add('screenFallback');
+    revealControls();
+    toast('Focus view / tap to show controls');
   }
 });
 document.onfullscreenchange = () =>
@@ -763,7 +799,8 @@ function more() {
   modal(
     'OmniSphere  /  waskel_Ji',
     'Explorer tools',
-    row('about', 'book', 'Field notes', 'Biology, data and photo credits') +
+    row('screenMode', 'expand', 'Fullscreen', 'Hide controls after 2.6 seconds of inactivity') +
+      row('about', 'book', 'Field notes', 'Biology, data and photo credits') +
       row(
         'movie',
         'play',
@@ -779,6 +816,10 @@ function more() {
       icon('github') +
       ' GitHub</a></div>',
   );
+  on('screenMode', () => {
+    dialog.close();
+    $('expand').click();
+  });
   on('movie', () => {
     dialog.close();
     worlds(current().id);
@@ -1136,6 +1177,12 @@ function worlds(id = 'jelly') {
   script.onerror = () => toast('Could not load Worlds');
   document.head.append(script);
 }
+const openCollection = collections({ modal, panel, dialog, worlds });
+window.openCollection = openCollection;
+on('library', () => openCollection('country'));
 on('worlds', () => worlds());
 const world = params.get('world');
 if (Object.hasOwn(pages, world)) worlds(world);
+
+if (params.has('country')) openCollection('country', params.get('country').toUpperCase());
+else if (params.has('fossil')) openCollection('fossil', params.get('fossil'));

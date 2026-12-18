@@ -1,3 +1,4 @@
+import { Impact } from './Impact';
 import { origins, wonders, chapters, chapterLabels } from '../features/Chapters';
 import { ChapterScene } from './Origins';
 import * as T from 'three';
@@ -353,7 +354,17 @@ function ExternalModel({ url }: { url: string }) {
   const { scene } = useGLTF(url, './assets/draco/');
   return <primitive object={scene} />;
 }
-export function EcosystemDiorama({ model, step, xray }: { model: string; step: number; xray: boolean }) {
+export function EcosystemDiorama({
+  model,
+  step,
+  xray,
+  seconds,
+}: {
+  seconds: number;
+  model: string;
+  step: number;
+  xray: boolean;
+}) {
   const { world, hour } = useOmniStore();
   const day = Math.max(0, sin(((hour - 6) * pi) / 12)),
     land = catWorld(world) || world === 'sequoia' || world === 'rex';
@@ -372,6 +383,15 @@ export function EcosystemDiorama({ model, step, xray }: { model: string; step: n
             ? '#03566b'
             : '#001426';
   const rex = useMemo(() => reference(2), []);
+  if (!model && world === 'impact')
+    return (
+      <>
+        <Suspense fallback={null}>
+          <Impact seconds={seconds} />
+        </Suspense>
+        <CinemaDirectorCam />
+      </>
+    );
   if (!model && world in chapters)
     return (
       <>
@@ -467,10 +487,35 @@ function Studio({ exit }: { exit: () => void }) {
   const [step, setStep] = useState(4),
     [xray, setXray] = useState(false),
     [playing, setPlaying] = useState(false);
+  const [seconds, setSeconds] = useState(0),
+    [running, setRunning] = useState(true);
+  const impact = !model && world === 'impact';
+  useEffect(() => {
+    if (!impact || !running) return;
+    let start = performance.now();
+    const timer = setInterval(() => {
+      const now = performance.now(),
+        dt = Math.min(0.16, (now - start) / 1000);
+      start = now;
+      setSeconds((s) => Math.min(15, s + dt));
+    }, 33);
+    return () => clearInterval(timer);
+  }, [impact, running]);
+  useEffect(() => {
+    if (seconds >= 15) setRunning(false);
+  }, [seconds]);
   const category = world in origins ? 'Origins' : world in wonders ? '7 Wonders' : 'Nature';
   const chapter = model ? null : chapters[world];
+  useEffect(() => {
+    const jump = () => pick('impact');
+    window.addEventListener('jump-impact', jump);
+    return () => window.removeEventListener('jump-impact', jump);
+  }, []);
   const groups = { Nature: labels, Origins: chapterLabels(origins), '7 Wonders': chapterLabels(wonders) };
   function pick(id: string) {
+    setSeconds(0);
+    setRunning(true);
+    if (id === 'impact') change({ director: false });
     setModel('');
     setStep(4);
     setPlaying(false);
@@ -511,13 +556,23 @@ function Studio({ exit }: { exit: () => void }) {
         gl={{ toneMapping: T.ACESFilmicToneMapping, antialias: true }}
         dpr={[0.7, 1.35]}
       >
-        <EcosystemDiorama model={model} step={step} xray={xray} />
+        <EcosystemDiorama seconds={seconds} model={model} step={step} xray={xray} />
       </Canvas>
       <div className="cinHead">
         <button className="secondary" onClick={exit}>
           ← Atlas
         </button>
         <div className="filmTools">
+          <button
+            aria-label="Toggle fullscreen"
+            title="Fullscreen / auto-hide controls"
+            className="secondary cinemaFull"
+            onClick={() => document.getElementById('expand').click()}
+          >
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12" />
+            </svg>
+          </button>
           {!director && !model && notes[world] && (
             <button className="secondary" onClick={() => change({ portrait: !portrait })}>
               {portrait ? 'Full view' : 'Close-up'}
@@ -569,7 +624,13 @@ function Studio({ exit }: { exit: () => void }) {
             >
               <path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21" />
             </svg>
-            {chapter ? (world in wonders ? 'How it was built' : 'How it formed') : 'Field guide'}{' '}
+            {impact
+              ? 'Impact science'
+              : chapter
+                ? world in wonders
+                  ? 'How it was built'
+                  : 'How it formed'
+                : 'Field guide'}{' '}
             <span>+ Quiz</span>
           </button>
         )}
@@ -587,6 +648,8 @@ function Studio({ exit }: { exit: () => void }) {
               {k}
             </button>
           ))}
+          <button onClick={() => window['openCollection']('country')}>Countries</button>
+          <button onClick={() => window['openCollection']('fossil')}>Fossils</button>
         </div>
         <div className="tiles">
           {Object.entries(groups[category]).map(([id, label]) => (
@@ -612,7 +675,44 @@ function Studio({ exit }: { exit: () => void }) {
             </label>
           )}
         </div>
-        {chapter ? (
+        {impact ? (
+          <div className="timeline">
+            <div>
+              <button
+                onClick={() => {
+                  if (seconds >= 15) setSeconds(0);
+                  setRunning(!running);
+                }}
+              >
+                {seconds >= 15 ? 'Replay' : running ? 'Pause' : 'Play'}
+              </button>
+              <label>
+                {seconds.toFixed(1)} s
+                <input
+                  aria-label="Impact time"
+                  type="range"
+                  min="0"
+                  max="15"
+                  step=".05"
+                  value={seconds}
+                  onChange={(e) => {
+                    setRunning(false);
+                    setSeconds(+e.target.value);
+                  }}
+                />
+              </label>
+              <button
+                onClick={() => {
+                  setSeconds(0);
+                  setRunning(true);
+                }}
+              >
+                Restart
+              </button>
+            </div>
+            <p>{chapter.steps[seconds < 3 ? 0 : seconds < 5 ? 1 : seconds < 6.3 ? 2 : seconds < 10 ? 3 : 4]}</p>
+          </div>
+        ) : chapter ? (
           <div className="timeline">
             <div>
               <button

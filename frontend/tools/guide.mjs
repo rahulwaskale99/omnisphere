@@ -22,7 +22,7 @@ try {
   await click('#studio .cinHead > button');
   await page.reload();
   await click('#info');
-  assert.match(await page.locator('.fieldTest small').innerText(), /1 \/ 23/);
+  assert.match(await page.locator('.fieldTest small').innerText(), /1 \/ 24/);
   await click('#close');
   await page.setViewportSize({ width: 375, height: 740 });
   for (const id of [
@@ -41,6 +41,7 @@ try {
     'bear',
     'falcon',
     'earth',
+    'impact',
     'asteroids',
     'wall',
     'chichen',
@@ -68,11 +69,11 @@ try {
       if (await page.locator('.right').count()) break;
     }
     assert.equal(await page.locator('.fieldChoices .right').count(), 1);
-    if (id === 'taj') assert.match(await page.locator('.fieldTest small').innerText(), /23 \/ 23/);
+    if (id === 'taj') assert.match(await page.locator('.fieldTest small').innerText(), /24 \/ 24/);
     await click('#close');
   }
   assert.deepEqual(errors, []);
-  console.log('23 guides, quiz retries, persisted score and phone widths passed');
+  console.log('24 guides, quiz retries, persisted score and phone widths passed');
 } finally {
   await browser.close();
 }

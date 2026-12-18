@@ -10,11 +10,29 @@ An interactive WebGL nature atlas and experimental 3D lab by [**waskel_Ji**](htt
 
 [![The OmniSphere atlas showing Earth from orbit, habitat pins and five species](media/orbit.jpg)](https://rahulwaskale99.github.io/omnisphere/)
 
+## From orbit to the fossil hall
+
+[Watch an asteroid strike Earth](https://rahulwaskale99.github.io/omnisphere/?world=impact) · [Browse wildlife by country](https://rahulwaskale99.github.io/omnisphere/?country=IN) · [Visit the fossil hall](https://rahulwaskale99.github.io/omnisphere/?fossil=archaeopteryx)
+
+[![The shock front moving across Earth](media/impact.jpg)](https://rahulwaskale99.github.io/omnisphere/?world=impact)
+
+**Impact** runs for 15 seconds. Drag the time slider to inspect the approach, flash, expanding wave and returning debris. Time and sizes are compressed for storytelling. This is a visual effect, unsuitable for predicting the consequences of a real impact.
+
+| Wildlife atlas | Fossil hall |
+| --- | --- |
+| ![Wildlife observations and photo credits](media/countries.jpg) | ![Tyrannosaurus display at the Carnegie Museum](media/fossils.jpg) |
+
+- Choose a country or territory and an animal group. Open a name to see links to the species and observation. Live records come from [GBIF](https://techdocs.gbif.org/en/openapi/v1/occurrence). Only selected openly licensed photos appear. A local sample of 1,840 records across 250 regions works offline. These are recorded occurrences and coverage varies.
+- Compare 12 dinosaur exhibits, including [the Berlin Archaeopteryx fossil](https://rahulwaskale99.github.io/omnisphere/?fossil=archaeopteryx), skull casts and mounted skeletons. Zoom in or go fullscreen. See [photo and source credits](https://rahulwaskale99.github.io/omnisphere/credits.html).
+- In fullscreen the controls fade after 2.6 seconds of inactivity. Tap, move the pointer or use a key to bring them back. Reading panels and classroom challenges remain open. A focus view is available when the browser blocks fullscreen.
+
+Run `node frontend/tools/impact.mjs` and `node frontend/tools/collections.mjs` against the local preview to check playback, controls, photos and offline data.
+
 ## Origins and the New Seven Wonders
 
 Choose **Worlds → Origins** or **Worlds → 7 Wonders**. Press **Replay** for five illustrated stages or drag the stage slider. **X-ray** returns to the finished model and reveals its interior.
 
-The 23 guides include short explanations, further reading and a question each. Correct answers are saved locally in this browser when storage is available. For the five original animals, choose the book icon on the atlas. In Worlds, open the guide below the title.
+The 24 guides include short explanations, further reading and a question each. Correct answers are saved locally in this browser when storage is available. For the five original animals, choose the book icon on the atlas. In Worlds, open the guide below the title.
 
 | [Birth of Earth](https://rahulwaskale99.github.io/omnisphere/?world=earth) | [Inside Earth](https://rahulwaskale99.github.io/omnisphere/?world=earth) | [Asteroids](https://rahulwaskale99.github.io/omnisphere/?world=asteroids) |
 | --- | --- | --- |
