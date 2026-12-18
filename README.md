@@ -1,3 +1,5 @@
+<p align="center"><a href="https://github.com/rahulwaskale99"><img src="https://raw.githubusercontent.com/rahulwaskale99/rahulwaskale99/main/gallery/signature.svg" width="145" alt="waskel_ji"></a><br><sub>omnisphere &nbsp; · &nbsp; <a href="https://rahulwaskale99.github.io/stressframe/?guide=omnisphere">Quick start &amp; optional AI help</a></sub></p>
+
 # OmniSphere
 
 **Orbit Earth. Dive into the Atlantic. Follow a whale's heartbeat.**
@@ -6,7 +8,7 @@
 
 ## About
 
-An interactive WebGL nature atlas and experimental 3D lab by [**waskel_Ji**](https://github.com/rahulwaskale99). Open the atlas on a phone or computer. Drag the globe, choose a pin and scroll into the habitat.
+An interactive WebGL nature atlas and experimental 3D lab by [**waskel_ji**](https://github.com/rahulwaskale99). Open the atlas on a phone or computer. Drag the globe, choose a pin and scroll into the habitat.
 
 [![The OmniSphere atlas showing Earth from orbit, habitat pins and five species](media/orbit.jpg)](https://rahulwaskale99.github.io/omnisphere/)
 

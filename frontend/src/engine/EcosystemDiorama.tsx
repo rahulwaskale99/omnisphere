@@ -592,7 +592,7 @@ function Studio({ exit }: { exit: () => void }) {
       </div>
       <div className="cinTitle">
         <div className="micro accent" style={{ textTransform: 'none' }}>
-          waskel_Ji / omnisphere
+          waskel_ji / omnisphere
         </div>
         <h2>{model ? 'Local GLB' : (chapter?.name ?? { ...names, ...labels }[world])}</h2>
         <p>

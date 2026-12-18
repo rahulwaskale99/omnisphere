@@ -89,7 +89,7 @@ export function HoloCardExporter(context: Record<string, any>) {
     g.textAlign = 'right';
     g.fillStyle = '#92ffe9';
     g.font = '600 25px Space';
-    g.fillText('waskel_Ji', w - 55, h - 83);
+    g.fillText('waskel_ji', w - 55, h - 83);
     g.font = '400 17px Mono';
     g.fillText('omnisphere', w - 55, h - 54);
     g.textAlign = 'left';

@@ -797,7 +797,7 @@ document.onfullscreenchange = () =>
   ($('expand').innerHTML = icon(document.fullscreenElement ? 'shrink' : 'expand'));
 function more() {
   modal(
-    'OmniSphere  /  waskel_Ji',
+    'OmniSphere  /  waskel_ji',
     'Explorer tools',
     row('screenMode', 'expand', 'Fullscreen', 'Hide controls after 2.6 seconds of inactivity') +
       row('about', 'book', 'Field notes', 'Biology, data and photo credits') +
